@@ -254,4 +254,4 @@ function Register-PSAIModelCompleter {
 
 }
 
-Register-PSAIModelCompleter -CommandName 'Invoke-ChatCompletion', 'New-AgentHarness'
+Register-PSAIModelCompleter -CommandName 'Invoke-ChatCompletion', 'New-AgentHarness', 'Invoke-ModelTurn'

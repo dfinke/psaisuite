@@ -1,3 +1,10 @@
+# v0.12.0
+
+- Add `Invoke-ModelTurn` for one provider request that returns assistant output
+  and pending function calls without executing them. The OpenAI Responses
+  adapter is built in. Register other providers with `Register-ModelTurnProvider`.
+- Register the model argument completer for `Invoke-ModelTurn`.
+
 # v0.11.0
 
 - Add `Usage` to `Invoke-ChatCompletion -Raw` for OpenAI, Anthropic, and

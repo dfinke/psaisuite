@@ -10,6 +10,16 @@
 
 `PSAISuite` is a high-performance, unified interface designed for systems architects and developers to integrate multiple LLMs through a standardized engineering layer.
 
+### Single model turns
+
+`Invoke-ModelTurn` makes one request and returns pending function calls to the
+caller. It does not execute tools or run an agent loop. OpenAI Responses is the
+built-in adapter. Additional adapters can be registered with
+`Register-ModelTurnProvider -Name <provider> -Handler <scriptblock>`. Handlers
+receive a request object containing `Provider`, `Model`, `Messages`, `Tools`,
+`Instructions`, `ApiKey`, `ApiBase`, and `TimeoutSec`. Return an object with
+`Output`, and optionally `Id`, `Usage`, and `Raw` properties.
+
 By providing a consistent abstraction—similar to OpenAI’s SDK—it allows teams to swap, test, and benchmark responses across 15+ providers without modifying core application logic. This "Interface-First" approach brings multi-decade software architecture principles to the rapidly evolving AI landscape.
 
 ## 🧪 Benchmark Suite
