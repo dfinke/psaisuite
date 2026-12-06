@@ -31,6 +31,46 @@
     The API key is passed as a URL parameter rather than in the headers.
     API Reference: https://ai.google.dev/gemini-api/docs
 #>
+function ConvertTo-GoogleConversation {
+    param(
+        [Parameter(Mandatory)]
+        [object[]]$Messages
+    )
+
+    $contents = @()
+    $systemInstruction = $null
+
+    foreach ($message in $Messages) {
+        if ($message.role -eq 'system') {
+            $systemInstruction = $message.content
+            continue
+        }
+
+        switch ($message.role) {
+            'user' {
+                $role = 'user'
+            }
+            'assistant' {
+                # Google calls assistant turns "model" in the generateContent API.
+                $role = 'model'
+            }
+            default {
+                throw "Invalid message role: $($message.role)"
+            }
+        }
+
+        $contents += @{
+            role  = $role
+            parts = @(@{ text = $message.content })
+        }
+    }
+
+    [pscustomobject]@{
+        Contents         = $contents
+        SystemInstruction = $systemInstruction
+    }
+}
+
 function Invoke-GoogleProvider {
     param(
         [Parameter(Mandatory)]
@@ -62,28 +102,10 @@ function Invoke-GoogleProvider {
         $Tools = ConvertTo-ProviderToolSchema -Tools $toolDefinitions -Provider google
     }
     
-    # Build contents array and extract system instruction
-    $contents = @()
-    $systemInstruction = $null
-
-    foreach ($Msg in $Messages) {
-        if ($Msg.role -eq 'system') {
-            $systemInstruction = $Msg.content
-        }
-        elseif ($Msg.role -eq 'user') {
-            $contents += @{
-                'role'  = 'user'
-                'parts' = @(
-                    @{
-                        'text' = $Msg.content
-                    }
-                )
-            }
-        }
-        else {
-            throw "Invalid message role: $($Msg.role)"
-        }
-    }
+    # Google represents assistant turns with the role "model".
+    $conversation = ConvertTo-GoogleConversation -Messages $Messages
+    $contents = $conversation.Contents
+    $systemInstruction = $conversation.SystemInstruction
    
     $body = @{
         'contents' = $contents

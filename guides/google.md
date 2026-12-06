@@ -33,3 +33,13 @@ Provider  : gemini
 ModelName : gemini-1.5-pro
 Timestamp : Sun 03 09 2025 9:43:30 AM
 ```
+## Tool schemas and follow-up turns
+
+PSAISuite sends function inputs as `parametersJsonSchema` so JSON Schema
+keywords from MCP tools survive conversion. If you inspect the Google
+declarations returned by `ConvertTo-ProviderToolSchema`, read
+`parametersJsonSchema` in place of `parameters`.
+
+Keep the usual `user` and `assistant` roles in your conversation history.
+PSAISuite maps assistant replies to Gemini's `model` role and sends system
+instructions separately.

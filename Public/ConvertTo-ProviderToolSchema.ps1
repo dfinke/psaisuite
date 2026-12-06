@@ -14,7 +14,7 @@ One or more tool definitions to convert. Accepts pipeline input or an array. Too
 - Raw provider tools: objects that already have type = 'function'
 
 .PARAMETER Provider
-The target provider schema to generate. Currently supports only "openai".
+The target provider schema to generate. Supports OpenAI, Anthropic, and Google.
 
 .PARAMETER PassThru
 Returns the input tools unchanged without conversion.
@@ -70,6 +70,7 @@ function ConvertTo-ProviderToolSchema {
 
             return $null
         }
+
     }
 
     Process {
@@ -104,6 +105,12 @@ function ConvertTo-ProviderToolSchema {
                     $name = Get-ToolValue -Tool $functionDef -Key 'name'
                     $description = Get-ToolValue -Tool $functionDef -Key 'description'
                     $parameters = Get-ToolValue -Tool $functionDef -Key 'parameters'
+                    if ($Provider -eq 'google') {
+                        $jsonSchema = Get-ToolValue -Tool $functionDef -Key 'parametersJsonSchema'
+                        if ($null -ne $jsonSchema) {
+                            $parameters = $jsonSchema
+                        }
+                    }
                 }
                 else {
                     Write-Warning "Skipping tool: type is 'function' but no function definition found."
@@ -149,9 +156,9 @@ function ConvertTo-ProviderToolSchema {
                 }
                 'google' {
                     $results += [ordered]@{
-                        name        = $name
-                        description = $description
-                        parameters  = $parameters
+                        name                   = $name
+                        description            = $description
+                        parametersJsonSchema   = $parameters
                     }
                 }
                 default {
