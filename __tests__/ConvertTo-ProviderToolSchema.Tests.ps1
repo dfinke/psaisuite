@@ -29,7 +29,39 @@ Describe "ConvertTo-ProviderToolSchema" {
             $result.Count | Should -Be 1
             $result[0].name | Should -Be "Test-Tool"
             $result[0].description | Should -Be "A test tool"
-            $result[0].parameters | Should -Not -BeNullOrEmpty
+            $result[0].parametersJsonSchema | Should -Not -BeNullOrEmpty
+        }
+
+        It "Preserves full JSON Schema constraints for Google" {
+            $tool = @{
+                Name = 'Get-Items'
+                Description = 'Gets items'
+                Parameters = @{
+                    '$schema' = 'https://json-schema.org/draft/2020-12/schema'
+                    type = 'object'
+                    additionalProperties = $false
+                    properties = @{
+                        options = @{
+                            type = 'object'
+                            '$schema' = 'https://json-schema.org/draft/2020-12/schema'
+                            additionalProperties = $false
+                            properties = @{
+                                limit = @{ type = 'number'; exclusiveMinimum = 0; description = 'Maximum items' }
+                            }
+                        }
+                    }
+                    required = @('options')
+                }
+            }
+
+            $result = @(ConvertTo-ProviderToolSchema -Tools $tool -Provider google)
+            $result[0].parametersJsonSchema.type | Should -Be 'object'
+            $result[0].parametersJsonSchema.required | Should -Contain 'options'
+            $result[0].parametersJsonSchema.properties.options.properties.limit.type | Should -Be 'number'
+            $result[0].parametersJsonSchema.properties.options.properties.limit.exclusiveMinimum | Should -Be 0
+            $result[0].parametersJsonSchema.Contains('$schema') | Should -BeTrue
+            $result[0].parametersJsonSchema.Contains('additionalProperties') | Should -BeTrue
+            $result[0].parameters | Should -BeNullOrEmpty
         }
 
         It "Converts agnostic tool to Anthropic format" {
@@ -104,7 +136,7 @@ Describe "ConvertTo-ProviderToolSchema" {
             $result = @(ConvertTo-ProviderToolSchema -Tools $tool -Provider google)
             $result.Count | Should -Be 1
             $result[0].name | Should -Be "Get-DiskUsage"
-            $result[0].parameters.type | Should -Be "object"
+            $result[0].parametersJsonSchema.type | Should -Be "object"
         }
 
         It "Provides defaults for Google when both description and parameters are missing" {
@@ -118,7 +150,7 @@ Describe "ConvertTo-ProviderToolSchema" {
             $result.Count | Should -Be 1
             $result[0].name | Should -Be "Get-DiskUsage"
             $result[0].description | Should -Be "Get-DiskUsage"
-            $result[0].parameters.type | Should -Be "object"
+            $result[0].parametersJsonSchema.type | Should -Be "object"
         }
 
         It "Provides default description for Anthropic when description is missing" {
@@ -154,7 +186,7 @@ Describe "ConvertTo-ProviderToolSchema" {
             $result = @(ConvertTo-ProviderToolSchema -Tools $tool -Provider google)
             $result.Count | Should -Be 1
             $result[0].name | Should -Be "Get-DiskUsage"
-            $result[0].parameters.type | Should -Be "object"
+            $result[0].parametersJsonSchema.type | Should -Be "object"
         }
 
         It "Skips tool when name is missing" {

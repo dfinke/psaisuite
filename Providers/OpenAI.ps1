@@ -356,7 +356,8 @@ function Invoke-OpenAIProvider {
         [ValidateSet('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max')]
         [string]$EffortLevel,
         [ValidateSet('auto', 'default', 'flex', 'fast', 'priority')]
-        [string]$SpeedLevel
+        [string]$SpeedLevel,
+        [hashtable]$UsageTotals
     )
 
     # Process tools: if strings, register them; then convert to provider schema
@@ -442,6 +443,7 @@ function Invoke-OpenAIProvider {
 
             try {
                 $response = Invoke-RestMethod @params
+                Add-AgentTokenUsage -Totals $UsageTotals -Usage $response.usage
 
                 # Check if the response contains an error
                 if ($response.error) {

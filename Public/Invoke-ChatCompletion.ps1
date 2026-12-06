@@ -58,6 +58,9 @@ A switch parameter that, if specified, measures and includes the elapsed time of
 
 .PARAMETER Raw
 A switch parameter that, if specified, returns the full response object (PSCustomObject) instead of just the response text.
+Usage aggregates token counts across OpenAI, Anthropic, and DeepSeek requests,
+including tool follow-ups. Usage is null if no counts are available. Compare
+ReportedRequests with Requests to identify incomplete totals.
 DeepSeek also includes Conversation: replayable Responses input items for a
 follow-up request, including tool exchanges and reasoning. Keep this history
 with the same model and tools; it is not stored on DeepSeek's server.
@@ -265,6 +268,20 @@ function Invoke-ChatCompletion {
             }
         }
 
+        $usageTotals = $null
+        if ($Raw -and $provider -in @('openai', 'anthropic', 'deepseek')) {
+            $usageTotals = @{
+                InputTokens = 0L
+                OutputTokens = 0L
+                TotalTokens = 0L
+                CachedInputTokens = 0L
+                CacheWriteInputTokens = 0L
+                Requests = 0
+                ReportedRequests = 0
+            }
+            $functionParams.UsageTotals = $usageTotals
+        }
+
         $providerResult = & $providerFunction @functionParams
         $providerMetadata = $null
 
@@ -308,6 +325,10 @@ function Invoke-ChatCompletion {
         }
 
         if ($Raw) {
+            $usage = if ($usageTotals -and $usageTotals.ReportedRequests -gt 0) {
+                [pscustomobject]$usageTotals
+            }
+            $responseObject | Add-Member -NotePropertyName Usage -NotePropertyValue $usage
             return $responseObject
         }
 

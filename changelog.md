@@ -1,3 +1,14 @@
+# v0.11.0
+
+- Add `Usage` to `Invoke-ChatCompletion -Raw` for OpenAI, Anthropic, and
+  DeepSeek. Totals include tool follow-ups and show how many requests reported tokens.
+
+- Send Google function parameters through the API's `parametersJsonSchema`
+  field so MCP tool schemas retain JSON Schema keywords unsupported by the
+  legacy typed `parameters` field.
+- Map assistant messages to Gemini's `model` role so interactive harness
+  follow-up turns retain their conversation history.
+
 # v0.10.2
 
 - Added configurable `MaxIterations` support to the Google provider so

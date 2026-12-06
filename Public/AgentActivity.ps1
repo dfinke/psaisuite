@@ -1,4 +1,36 @@
 # Internal helpers shared by providers; these are not exported by the manifest.
+function Add-AgentTokenUsage {
+    param(
+        [hashtable]$Totals,
+        $Usage,
+        [switch]$SeparateCacheTokens
+    )
+
+    if ($null -eq $Totals) {
+        return
+    }
+    $Totals.Requests++
+    $inputTokens = $Usage.input_tokens
+    $outputTokens = $Usage.output_tokens
+    if ($null -eq $inputTokens -or $null -eq $outputTokens) {
+        return
+    }
+
+    $cached = [long]$Usage.input_tokens_details.cached_tokens
+    $written = 0L
+    if ($SeparateCacheTokens) {
+        $cached = [long]$Usage.cache_read_input_tokens
+        $written = [long]$Usage.cache_creation_input_tokens
+        $inputTokens = [long]$inputTokens + $cached + $written
+    }
+    $Totals.InputTokens += [long]$inputTokens
+    $Totals.OutputTokens += [long]$outputTokens
+    $Totals.CachedInputTokens += $cached
+    $Totals.CacheWriteInputTokens += $written
+    $Totals.TotalTokens = $Totals.InputTokens + $Totals.OutputTokens
+    $Totals.ReportedRequests++
+}
+
 function New-AgentActivity {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates only an in-memory progress context and stopwatch.')]
     [CmdletBinding()]
