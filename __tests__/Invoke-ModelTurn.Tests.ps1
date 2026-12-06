@@ -32,4 +32,29 @@ Describe 'Invoke-ModelTurn' {
         $result.Model | Should -Be 'model-x'
         $result.Instructions | Should -Be 'do one turn'
     }
+
+    It 'maps Anthropic tool-use and tool-result blocks to the common turn shape' {
+        Mock Invoke-RestMethod -ModuleName PSAISuite {
+            [pscustomobject]@{
+                id='msg_1'; stop_reason='tool_use'
+                content=@(@{type='tool_use';id='toolu_1';name='powershell';input=@{command='Get-Date';timeout_seconds=120}})
+                usage=@{input_tokens=20;output_tokens=5}
+            }
+        }
+        $messages = @(
+            @{role='user';content='What time is it?'},
+            @{type='function_call';call_id='toolu_1';name='powershell';arguments='{"command":"Get-Date","timeout_seconds":120}'},
+            @{type='function_call_output';call_id='toolu_1';output='Monday'}
+        )
+        $tools = @(@{type='function';name='powershell';description='Run PowerShell';parameters=@{type='object';properties=@{command=@{type='string'}}}})
+        $result = Invoke-ModelTurn -Model anthropic:claude-opus-5-5 -Messages $messages -Tools $tools -Instructions 'Use PowerShell.' -ApiKey test-key
+
+        $result.Provider | Should -Be 'anthropic'
+        $result.Output[0].type | Should -Be 'function_call'
+        $result.Output[0].call_id | Should -Be 'toolu_1'
+        ($result.Output[0].arguments | ConvertFrom-Json).command | Should -Be 'Get-Date'
+        Should -Invoke Invoke-RestMethod -ModuleName PSAISuite -Times 1 -ParameterFilter {
+            $Uri -eq 'https://api.anthropic.com/v1/messages' -and $Headers['x-api-key'] -eq 'test-key'
+        }
+    }
 }

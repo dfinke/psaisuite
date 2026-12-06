@@ -24,6 +24,7 @@ Register-ModelTurnProvider -Name openai -Tooltip 'OpenAI Responses API' -Handler
     $response = Invoke-RestMethod -Uri ($base.TrimEnd('/') + '/responses') -Method Post -Headers @{Authorization="Bearer $key"} -ContentType 'application/json' -Body $body -TimeoutSec $Request.TimeoutSec
     [pscustomobject]@{ Provider='openai'; Model=$Request.Model; Id=$response.id; Output=@($response.output); Usage=$response.usage; Raw=$response }
 }
+Register-ModelTurnProvider -Name anthropic -Tooltip 'Anthropic Messages API' -Handler { param($Request) Invoke-AnthropicModelTurn -Request $Request }
 
 Set-Alias -Name icc -Value Invoke-ChatCompletion 
 Set-Alias -Name generateText -Value Invoke-ChatCompletion 

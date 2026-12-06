@@ -1,3 +1,8 @@
+# v0.13.0
+
+- Add an Anthropic Messages model-turn adapter that returns `tool_use` blocks
+  in the common function-call shape and translates prior tool results.
+
 # v0.12.0
 
 - Add `Invoke-ModelTurn` for one provider request that returns assistant output
