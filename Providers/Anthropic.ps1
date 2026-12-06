@@ -45,7 +45,8 @@ function Invoke-AnthropicProvider {
         [ValidateSet('auto', 'default', 'flex', 'fast', 'priority')]
         [string]$SpeedLevel,
         [ValidateRange(1, 100)]
-        [int]$MaxIterations = 5
+        [int]$MaxIterations = 5,
+        [hashtable]$UsageTotals
     )
 
     # Process tools: if strings, register them; then convert to Anthropic schema
@@ -125,6 +126,7 @@ function Invoke-AnthropicProvider {
 
             try {
                 $response = Invoke-RestMethod @params
+                Add-AgentTokenUsage -Totals $UsageTotals -Usage $response.usage -SeparateCacheTokens
 
                 if ($response.error) {
                     Write-AgentActivity -Activity $activity -Message 'Request failed: provider returned an error' -Completed

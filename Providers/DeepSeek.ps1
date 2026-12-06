@@ -38,7 +38,8 @@ function Invoke-DeepSeekProvider {
         [string]$EffortLevel,
         [ValidateNotNullOrEmpty()]
         [string]$ToolRoot = (Get-Location).Path,
-        [hashtable]$ToolPolicy
+        [hashtable]$ToolPolicy,
+        [hashtable]$UsageTotals
     )
 
     if ([string]::IsNullOrWhiteSpace($env:DeepSeekKey)) {
@@ -112,6 +113,7 @@ function Invoke-DeepSeekProvider {
             Write-AgentActivity -Activity $activity -Message 'Waiting for response' -Round $round
             try {
                 $response = Invoke-RestMethod -Uri 'https://api.deepseek.com/responses' -Method Post -Headers $headers -Body ($body | ConvertTo-Json -Depth 50) -ErrorAction Stop
+                Add-AgentTokenUsage -Totals $UsageTotals -Usage $response.usage
             }
             catch [System.Management.Automation.PipelineStoppedException] { throw }
             catch {

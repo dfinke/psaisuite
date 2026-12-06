@@ -116,3 +116,5 @@ The provider reports request, tool, and instruction-refresh activity through
 PowerShell progress output. Use `-Verbose` with `Invoke-ChatCompletion` for
 activity messages with elapsed times. Tool failures are returned to the model as
 function output so it can correct invalid paths or arguments.
+
+See [Token usage](../README.md#token-usage) for request and cache counts returned by `Invoke-ChatCompletion -Raw`.

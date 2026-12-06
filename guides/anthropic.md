@@ -73,3 +73,5 @@ Invoke-ChatCompletion `
 	-EffortLevel medium `
 	-SpeedLevel fast
 ```
+
+See [Token usage](../README.md#token-usage) for request and cache counts returned by `Invoke-ChatCompletion -Raw`.

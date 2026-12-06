@@ -384,6 +384,25 @@ Invoke-ChatCompletion -Messages $message -Raw
 # You can also use the alias:
 generateText -Messages $message -Raw
 ```
+### Token usage
+
+Starting in v0.11.0, OpenAI, Anthropic, and DeepSeek report token totals for
+one completion, including follow-up requests after tool execution.
+
+```powershell
+$result = Invoke-ChatCompletion -Model 'openai:gpt-4o' -Messages 'Explain splatting.' -Raw
+$result.Usage
+```
+
+`TotalTokens` is `InputTokens` plus `OutputTokens`. Input already includes
+`CachedInputTokens` and `CacheWriteInputTokens`. If `ReportedRequests` is
+less than `Requests`, the totals cover only requests with both counts.
+`Usage` is `$null` for other providers or when no request reports both counts.
+The `-Raw` switch does not pause tool execution.
+
+See the [Google guide](guides/google.md#tool-schemas-and-follow-up-turns) for
+the Gemini schema and conversation changes in this release.
+
 ### Generate Chat Completions - Using Custom Default Model
 ```powershell
 # Import the module

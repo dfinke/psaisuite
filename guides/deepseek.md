@@ -192,3 +192,5 @@ pwsh -NoProfile -File ./__tests__/Test-AgentFileBoundary.ps1
 References: [Responses API](https://api-docs.deepseek.com/guides/responses_api/),
 [tool calling](https://api-docs.deepseek.com/guides/tool_calls/), and
 [thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/).
+
+See [Token usage](../README.md#token-usage) for request and cache counts returned by `Invoke-ChatCompletion -Raw`.
