@@ -23,7 +23,13 @@ function Invoke-AnthropicModelTurn {
             continue
         }
         if ($item.role -in @('user','assistant')) {
-            $messages.Add(@{ role=$item.role; content=[string]$item.content })
+            $content = if ($item.content -is [string]) {
+                $item.content
+            } elseif ($item.content -is [array]) {
+                $textParts = @($item.content | Where-Object { $_.type -eq 'output_text' -or $_.type -eq 'text' } | ForEach-Object { [string]$_.text })
+                $textParts -join ''
+            } else { [string]$item.content }
+            if ($content) { $messages.Add(@{ role=$item.role; content=$content }) }
         }
     }
     if ($pendingResults.Count) { $messages.Add(@{ role='user'; content=@($pendingResults.ToArray()) }) }

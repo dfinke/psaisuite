@@ -43,6 +43,7 @@ Describe 'Invoke-ModelTurn' {
         }
         $messages = @(
             @{role='user';content='What time is it?'},
+            @{type='message';role='assistant';content=@(@{type='output_text';text='A prior assistant answer'})},
             @{type='function_call';call_id='toolu_1';name='powershell';arguments='{"command":"Get-Date","timeout_seconds":120}'},
             @{type='function_call_output';call_id='toolu_1';output='Monday'}
         )
@@ -54,7 +55,9 @@ Describe 'Invoke-ModelTurn' {
         $result.Output[0].call_id | Should -Be 'toolu_1'
         ($result.Output[0].arguments | ConvertFrom-Json).command | Should -Be 'Get-Date'
         Should -Invoke Invoke-RestMethod -ModuleName PSAISuite -Times 1 -ParameterFilter {
-            $Uri -eq 'https://api.anthropic.com/v1/messages' -and $Headers['x-api-key'] -eq 'test-key'
+            $Uri -eq 'https://api.anthropic.com/v1/messages' -and
+            $Headers['x-api-key'] -eq 'test-key' -and
+            $Body.Contains('A prior assistant answer')
         }
     }
 }
