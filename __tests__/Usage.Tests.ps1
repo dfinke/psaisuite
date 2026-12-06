@@ -51,7 +51,7 @@ Describe 'Invoke-ChatCompletion -Raw token usage' {
         $responses.Enqueue($reply)
         Mock Invoke-RestMethod -ModuleName PSAISuite { $responses.Dequeue() }
         Mock Invoke-OpenAITool -ModuleName PSAISuite { 'mock date' }
-        $usage = (Invoke-ChatCompletion -Model openai:gpt-4o -Messages 'Date?' -Tools Get-Date -Raw).Usage
+        $usage = (Invoke-ChatCompletion -Model openai:gpt-4o -Messages 'Date?' -Tools @{ Name = 'Get-Date'; Description = 'Return the date' } -Raw).Usage
         $usage.Requests | Should -Be 3
         $usage.ReportedRequests | Should -Be 2
         $usage.InputTokens | Should -Be 17
