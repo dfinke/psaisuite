@@ -1,3 +1,8 @@
+# v0.14.0
+
+- Add a Google Gemini GenerateContent model-turn adapter with function-call
+  handling, thought-signature preservation, and normalized usage metadata.
+
 # v0.13.0
 
 - Add an Anthropic Messages model-turn adapter that returns `tool_use` blocks
