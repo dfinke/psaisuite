@@ -2,7 +2,7 @@
 
 # Get public and private function definition files
 $Public = @(Get-ChildItem -Path $PSScriptRoot\Public\*.ps1 -ErrorAction SilentlyContinue)
-$Providers = @(Get-ChildItem -Path $PSScriptRoot\Providers\*.ps1 -ErrorAction SilentlyContinue)
+$Providers = @(Get-ChildItem -Path $PSScriptRoot\Providers -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue)
 
 # Dot source the files
 foreach ($import in @($Public + $Providers)) {
