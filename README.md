@@ -10,6 +10,30 @@
 
 `PSAISuite` is a high-performance, unified interface designed for systems architects and developers to integrate multiple LLMs through a standardized engineering layer.
 
+### Single model turns
+
+`Invoke-ModelTurn` makes one request and returns pending function calls to the
+caller. It does not execute tools or run an agent loop. OpenAI Responses,
+Anthropic Messages, and Google Gemini GenerateContent are built-in adapters.
+Additional adapters can be registered with
+`Register-ModelTurnProvider -Name <provider> -Handler <scriptblock>`. Handlers
+receive a request object containing `Provider`, `Model`, `Messages`, `Tools`,
+`Instructions`, `ApiKey`, `ApiBase`, and `TimeoutSec`. Return an object with
+`Output`, and optionally `Id`, `Usage`, and `Raw` properties.
+
+For Google Gemini, set `GeminiKey` or `GEMINI_API_KEY` and use the `google:` model
+prefix:
+
+```powershell
+$env:GeminiKey = 'your-gemini-api-key'
+Invoke-ModelTurn -Model google:gemini-4-neon -Messages @(
+    @{
+        role    = 'user'
+        content = 'What is the capital of France?'
+    }
+)
+```
+
 By providing a consistent abstraction—similar to OpenAI’s SDK—it allows teams to swap, test, and benchmark responses across 15+ providers without modifying core application logic. This "Interface-First" approach brings multi-decade software architecture principles to the rapidly evolving AI landscape.
 
 ## 🧪 Benchmark Suite
@@ -75,6 +99,7 @@ Set the API keys.
 ```powershell
 $env:OpenAIKey="your-openai-api-key"
 $env:AnthropicKey="your-anthropic-api-key"
+$env:GeminiKey="your-google-gemini-api-key"
 $env:NebiusKey="your-nebius-api-key"
 $env:GITHUB_TOKEN="your-github-token" # Add GitHub token
 # ... and so on for other providers
